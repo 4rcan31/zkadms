@@ -38,6 +38,21 @@ def set_fingerprint(person: str, number: int, data: str, *, valid: int = 1) -> s
     return "DATA UPDATE FINGERTMP " + _fields(PIN=_person(person), FID=number, Size=len(data), Valid=valid, TMP=data)
 
 
+def ask_fingerprints(person: str) -> str:
+    """Ask for the fingerprints the clock has of a person: they arrive as `Changes`."""
+    return "DATA QUERY FINGERTMP " + _fields(PIN=_person(person))
+
+
+def enroll_fingerprint(person: str, number: int, *, tries: int = 3, overwrite: bool = True) -> str:
+    """Make the clock ask the person, who has to be in it and standing there, for a finger.
+
+    `number` is the finger, 0 to 9, as the clock counts them. What it read arrives as `Changes`.
+    """
+    if not 0 <= number <= 9:
+        raise CommandError("a finger is a number from 0 to 9")
+    return "ENROLL_FP " + _fields(PIN=_person(person), FID=number, RETRY=tries, OVERWRITE=int(overwrite))
+
+
 def ask_punches(start: datetime, end: datetime) -> str:
     """Ask again for the punches between two times of the clock: they arrive as `Punches`."""
     return "DATA QUERY ATTLOG " + _fields(StartTime=f"{start:%Y-%m-%d %H:%M:%S}", EndTime=f"{end:%Y-%m-%d %H:%M:%S}")

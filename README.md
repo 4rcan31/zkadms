@@ -7,7 +7,8 @@ library reads those requests and writes the answers. It opens no port, stores no
 are welcome. That is up to the program that uses it. It needs Python 3.10 and no other package.
 
 **Not tried with a real clock yet.** It follows [a document of the protocol][doc] and what other servers do, and it is
-tested against a clock made of code.
+tested against a clock made of code. Another project [put a fingerprint in a real clock and asked for it back][vz]
+with the commands `set_fingerprint` and `ask_fingerprints` write. We know of no published try of `enroll_fingerprint`.
 
 ## Use
 
@@ -70,8 +71,11 @@ Do not open `/iclock/` to the internet with nothing else in front.
 | `Info`, `Ping` | tells about itself, or that it is there | `accepted` |
 | `Unknown` | sends something not read here, such as photos | `accepted`, or it will insist |
 
-`set_user`, `delete_user`, `set_fingerprint`, `ask_punches`, `ask_info` and `check` write the usual commands. `commands`
-takes any other as text.
+`set_user`, `delete_user`, `set_fingerprint`, `ask_fingerprints`, `enroll_fingerprint`, `ask_punches`, `ask_info` and
+`check` write the usual commands. `commands` takes any other as text.
+
+To let a person use a second clock, ask the first one for the fingerprints, and put them in the other after the person.
+Both clocks have to use the same version of the algorithm (`ZKFPVersion` in `Info`).
 
 ## What does not belong here
 
@@ -85,4 +89,5 @@ python -m unittest discover -s tests
 python tests/clock.py http://127.0.0.1:5000 --serial DEMO1 --punch 1001
 ```
 
+[vz]: https://github.com/vzeturn/adms-collector
 [doc]: http://f02.s.alicdn.com/kf/HTB1PANmFVXXXXaCXVXX.PRXFXXXk.pdf

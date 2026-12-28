@@ -151,6 +151,16 @@ class Straight(unittest.TestCase):
         self.assertEqual(other.ask(), 0)
 
 
+    def test_a_person_added_from_far_away_puts_the_finger_at_the_clock(self):
+        self.owner.approved.add("CLOCK1")
+        orders = [self.owner.order("CLOCK1", z.set_user("1001", "Ana")),
+                  self.owner.order("CLOCK1", z.enroll_fingerprint("1001", 6))]
+        self.clock.finger = FINGERPRINT
+        self.assertEqual(self.clock.ask(), 2)
+        self.assertEqual(self.owner.ended, dict.fromkeys(orders, 0))
+        self.assertEqual([(t.person, t.number, t.data) for t in self.owner.templates], [("1001", 6, FINGERPRINT)])
+
+
 class ThroughAPasser(Straight):
     """Something on the clocks' network that knows nothing about clocks. It adds who it is and passes the rest on."""
 

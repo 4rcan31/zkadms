@@ -19,6 +19,7 @@ class Clock:
         self.unsent: list[str] = []
         self.people: dict[str, dict[str, str]] = {}
         self.fingerprints: dict[tuple[str, str], str] = {}
+        self.finger = ""
         self.done: list[str] = []
 
     def call(self, path: str, query: str = "", body: str | None = None) -> tuple[int, str]:
@@ -58,6 +59,13 @@ class Clock:
                          f"USER PIN={person}\tName={name}\tPri=0\tPasswd=\tCard=\tGrp=1\tTZ=0\r\n"
                          f"FP PIN={person}\tFID=6\tSize={len(fingerprint)}\tValid=1\tTMP={fingerprint}\r\n")
 
+    def show(self, person: str) -> None:
+        """Send the fingerprints it has of a person."""
+        rows = [f"FP PIN={pin}\tFID={finger}\tSize={len(data)}\tValid=1\tTMP={data}\r\n"
+                for (pin, finger), data in self.fingerprints.items() if pin == person]
+        if rows:
+            self.call("cdata", "table=OPERLOG&OpStamp=9999", "".join(rows))
+
     def ask(self) -> int:
         """Ask for work, do it and report. Returns how many commands there were."""
         status, text = self.call("getrequest")
@@ -71,10 +79,19 @@ class Clock:
         return len(found)
 
     def _do(self, command: str) -> int:
-        for prefix in ("DATA UPDATE USERINFO ", "DATA DELETE USERINFO ", "DATA UPDATE FINGERTMP "):
+        for prefix in ("DATA UPDATE USERINFO ", "DATA DELETE USERINFO ", "DATA UPDATE FINGERTMP ",
+                       "DATA QUERY FINGERTMP ", "ENROLL_FP "):
             if command.startswith(prefix):
                 values = dict(part.split("=", 1) for part in command[len(prefix):].split("\t"))
-                if "FINGERTMP" in prefix:
+                if prefix.startswith("DATA QUERY"):
+                    self.show(values["PIN"])
+                elif prefix.startswith("ENROLL"):
+                    # Somebody has to be there: `finger` is what the clock would read of them.
+                    if values["PIN"] not in self.people or not self.finger:
+                        return -1
+                    self.fingerprints[values["PIN"], values["FID"]] = self.finger
+                    self.show(values["PIN"])
+                elif "FINGERTMP" in prefix:
                     if values["PIN"] not in self.people:
                         return -1
                     self.fingerprints[values["PIN"], values["FID"]] = values["TMP"]
@@ -82,6 +99,7 @@ class Clock:
                     self.people[values["PIN"]] = values
                 else:
                     self.people.pop(values["PIN"], None)
+                    self.fingerprints = {k: v for k, v in self.fingerprints.items() if k[0] != values["PIN"]}
                 return 0
         return 0 if command in ("INFO", "CHECK") else -1002
 

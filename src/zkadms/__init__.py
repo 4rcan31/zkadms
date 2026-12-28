@@ -6,10 +6,12 @@ belongs to the program that uses this.
 """
 from .commands import (
     CommandError,
+    ask_fingerprints,
     ask_info,
     ask_punches,
     check,
     delete_user,
+    enroll_fingerprint,
     set_fingerprint,
     set_user,
 )
@@ -49,11 +51,13 @@ __all__ = [
     "Unknown",
     "User",
     "accepted",
+    "ask_fingerprints",
     "ask_info",
     "ask_punches",
     "check",
     "commands",
     "delete_user",
+    "enroll_fingerprint",
     "read",
     "refused",
     "set_fingerprint",

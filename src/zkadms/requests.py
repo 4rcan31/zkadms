@@ -8,6 +8,7 @@ from datetime import datetime
 
 _SERIAL = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _PATH = re.compile(r"/iclock/([a-z]+)(?:\.aspx)?/?$", re.IGNORECASE)
+_KIND = re.compile(r"([A-Z]+)[ \t]+(?=\S)")  # the word in front of a line of `Changes`
 _TIME = "%Y-%m-%d %H:%M:%S"
 
 
@@ -165,6 +166,10 @@ def read(method: str, path: str, query: Mapping[str, str], body: bytes = b"", *,
         return _results(serial, text)
     if where == "registry":
         return Info(serial, _pairs(text, ","))
+    if where == "querydata":  # where some clocks answer what they were asked for
+        if "OPTIONS" in (query.get("type", "").upper(), query.get("tablename", "").upper()):
+            return Info(serial, _pairs(text.replace("\n", ","), ","))
+        return _changes(serial, "", text)
     if where != "cdata":
         return Unknown(serial, where, body)
     table = _table(query)
@@ -228,9 +233,9 @@ def _punches(serial: str, stamp: str, text: str) -> Punches:
 def _changes(serial: str, stamp: str, text: str) -> Changes:
     users, templates, log, unread = [], [], [], []
     for line in _lines(text):
-        kind, _, rest = line.partition(" ")
-        if "=" in kind:  # the people it was asked for can come without the word in front
-            kind, rest = "USER", line
+        starts = _KIND.match(line)
+        # The people it was asked for can come without the word in front.
+        kind, rest = (starts[1], line[starts.end():]) if starts else ("USER", line)
         values = _pairs(rest, "\t")
         person = values.get("PIN", "")
         if kind == "OPLOG":

@@ -63,6 +63,15 @@ class Reading(unittest.TestCase):
         got = said("POST", "/iclock/cdata", {"table": "USERINFO"}, "PIN=1\tName=Ana\tPrivilege=0\tCard=\tPassword=\n")
         self.assertEqual(got.users, (z.User("1", "Ana", 0),))
 
+    def test_what_it_was_asked_for_can_come_to_another_path(self):
+        for mark in (" ", "\t"):
+            got = said("POST", "/iclock/querydata", {"type": "fingertmp", "cmdid": "4"},
+                       f"USER{mark}PIN=1\tName=Ana\nFP{mark}PIN=1\tFID=6\tSize=8\tValid=1\tTMP=QUJDRA==\n")
+            self.assertEqual((got.users, got.templates, got.unread),
+                             ((z.User("1", "Ana"),), (z.Template("FP", "1", 6, 1, "QUJDRA=="),), ()))
+        self.assertEqual(said("POST", "/iclock/querydata", {"type": "options"}, "~ZKFPVersion=10").values,
+                         {"ZKFPVersion": "10"})
+
     def test_about_itself(self):
         self.assertEqual(said("POST", "/iclock/registry", {}, "~DeviceName=X1,UserCount=30").values,
                          {"DeviceName": "X1", "UserCount": "30"})
@@ -108,6 +117,12 @@ class Answering(unittest.TestCase):
         self.assertEqual(z.commands([]).body, "OK")
         self.assertEqual(z.commands([(7, z.set_user("1", "Ana")), (8, z.check())]).body,
                          "C:7:DATA UPDATE USERINFO PIN=1\tName=Ana\tPri=0\tCard=\nC:8:CHECK\n")
+
+    def test_a_finger(self):
+        self.assertEqual(z.enroll_fingerprint("1", 6), "ENROLL_FP PIN=1\tFID=6\tRETRY=3\tOVERWRITE=1")
+        self.assertEqual(z.ask_fingerprints("1"), "DATA QUERY FINGERTMP PIN=1")
+        with self.assertRaises(z.CommandError):
+            z.enroll_fingerprint("1", 10)
 
     def test_a_name_cannot_carry_another_command(self):
         for name in ("Ana\nC:9:REBOOT", "Ana\tPri=14"):
