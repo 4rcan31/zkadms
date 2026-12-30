@@ -89,5 +89,10 @@ python -m unittest discover -s tests
 python tests/clock.py http://127.0.0.1:5000 --serial DEMO1 --punch 1001
 ```
 
+## License
+
+MIT, in [LICENSE](LICENSE): use it, change it and sell it, keeping the notice. It comes with no warranty, and whoever runs
+it answers for that use.
+
 [vz]: https://github.com/vzeturn/adms-collector
 [doc]: http://f02.s.alicdn.com/kf/HTB1PANmFVXXXXaCXVXX.PRXFXXXk.pdf
