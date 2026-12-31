@@ -12,10 +12,11 @@ from .commands import (
     check,
     delete_user,
     enroll_fingerprint,
+    set_face,
     set_fingerprint,
     set_user,
 )
-from .replies import Reply, Settings, accepted, commands, refused, settings
+from .replies import SENT, Reply, Settings, accepted, commands, refused, settings
 from .requests import (
     Changes,
     Hello,
@@ -46,6 +47,7 @@ __all__ = [
     "Reply",
     "Result",
     "Results",
+    "SENT",
     "Settings",
     "Template",
     "Unknown",
@@ -60,6 +62,7 @@ __all__ = [
     "enroll_fingerprint",
     "read",
     "refused",
+    "set_face",
     "set_fingerprint",
     "set_user",
     "settings",

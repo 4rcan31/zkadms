@@ -26,6 +26,7 @@ class Owner:
         self.approved, self.waiting = set(), set()
         self.punches, self.orders, self.ended, self.templates = {}, {}, {}, []
         self.broken = False
+        self.settings = z.Settings(time_zone=-6)
 
     def order(self, serial, text):
         number = len(self.orders) + 1
@@ -44,7 +45,7 @@ class Owner:
             return z.refused()
         match said:
             case z.Hello():
-                return z.settings(said.serial, z.Settings(time_zone=-6))
+                return z.settings(said.serial, self.settings)
             case z.Punches():
                 for punch in said.items:
                     self.punches[said.serial, punch.person, punch.at] = punch
@@ -150,6 +151,36 @@ class Straight(unittest.TestCase):
         self.assertEqual(other.fingerprints, {("1001", "6"): FINGERPRINT})
         self.assertEqual(other.ask(), 0)
 
+    def test_it_sends_again_only_what_it_was_asked_for(self):
+        self.owner.approved.add("CLOCK1")
+        self.clock.punch("1001", datetime(2026, 12, 23, 8, 0))
+        self.assertTrue(self.clock.send())
+        self.clock.people["1001"] = {"Name": "Ana"}
+        self.clock.fingerprints["1001", "6"] = FINGERPRINT
+        self.clock.faces.update({("1001", str(part)): f"FACE{part}" for part in range(12)})
+        self.owner.punches.clear()
+        self.owner.settings = z.Settings(punch_stamp=z.SENT)
+        self.owner.order("CLOCK1", z.check())
+        self.assertEqual(self.clock.ask(), 1)
+        self.assertEqual(([t.kind for t in self.owner.templates], self.owner.punches), (["FP"] + ["FACE"] * 12, {}))
+        self.owner.templates.clear()
+        self.owner.settings = z.Settings(change_stamp=z.SENT)
+        self.owner.order("CLOCK1", z.check())
+        self.assertEqual(self.clock.ask(), 1)
+        self.assertEqual((self.owner.templates, len(self.owner.punches)), ([], 1))
+
+    def test_a_face_reaches_another_clock(self):
+        other = Clock(self.entrance(), "CLOCK2")
+        self.owner.approved.update(("CLOCK1", "CLOCK2"))
+        self.clock.people["1001"] = {"Name": "Ana"}
+        self.clock.faces.update({("1001", str(part)): f"FACE{part}" for part in range(12)})
+        self.owner.order("CLOCK1", z.check())
+        self.clock.ask()
+        self.owner.order("CLOCK2", z.set_user("1001", "Ana"))
+        for template in self.owner.templates:
+            self.owner.order("CLOCK2", z.set_face(template.person, template.number, template.data))
+        self.assertEqual(other.ask(), 13)
+        self.assertEqual(other.faces, self.clock.faces)
 
     def test_a_person_added_from_far_away_puts_the_finger_at_the_clock(self):
         self.owner.approved.add("CLOCK1")

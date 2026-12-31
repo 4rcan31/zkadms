@@ -38,6 +38,11 @@ def set_fingerprint(person: str, number: int, data: str, *, valid: int = 1) -> s
     return "DATA UPDATE FINGERTMP " + _fields(PIN=_person(person), FID=number, Size=len(data), Valid=valid, TMP=data)
 
 
+def set_face(person: str, number: int, data: str, *, valid: int = 1) -> str:
+    """Put in a clock one part of the face another one sent. A face has several, each with its number: send them all."""
+    return "DATA UPDATE FACE " + _fields(PIN=_person(person), FID=number, Size=len(data), Valid=valid, TMP=data)
+
+
 def ask_fingerprints(person: str) -> str:
     """Ask for the fingerprints the clock has of a person: they arrive as `Changes`."""
     return "DATA QUERY FINGERTMP " + _fields(PIN=_person(person))
@@ -63,5 +68,9 @@ def ask_info() -> str:
 
 
 def check() -> str:
-    """Ask the clock to read its settings again and send whatever it has not sent."""
+    """Ask the clock to read its settings again, and to send what they say it has to.
+
+    It says `Hello` before anything else. With "0" in `change_stamp` it sends everybody it has, with their fingerprints
+    and faces; with "0" in `punch_stamp`, every punch it remembers. With `SENT` it does not send them again.
+    """
     return "CHECK"

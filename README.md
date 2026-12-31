@@ -6,9 +6,11 @@ A clock always calls first, over HTTP: to say hello, to send punches, to ask whe
 library reads those requests and writes the answers. It opens no port, stores nothing and does not decide which clocks
 are welcome. That is up to the program that uses it. It needs Python 3.10 and no other package.
 
-**Not tried with a real clock yet.** It follows [a document of the protocol][doc] and what other servers do, and it is
-tested against a clock made of code. Another project [put a fingerprint in a real clock and asked for it back][vz]
-with the commands `set_fingerprint` and `ask_fingerprints` write. We know of no published try of `enroll_fingerprint`.
+**Tried in part with a real clock**, a MB360: it says hello, sends punches, answers `ask_info`, and with `check` sends
+everybody it has, with fingerprints and faces. The rest follows [a document of the protocol][doc] and what other servers
+do, and is tested against a clock made of code. Another project [put a fingerprint in a real clock and asked for it
+back][vz] with the commands `set_fingerprint` and `ask_fingerprints` write. We know of no published try of
+`enroll_fingerprint`.
 
 ## Use
 
@@ -67,15 +69,17 @@ Do not open `/iclock/` to the internet with nothing else in front.
 | `Punches` | sends who came and when | `accepted` |
 | `Poll` | asks whether there is something to do | `commands` |
 | `Results` | says how each command ended | `accepted` |
-| `Changes` | sends people and fingerprints enrolled at it | `accepted` |
+| `Changes` | sends people, fingerprints and faces enrolled at it | `accepted` |
 | `Info`, `Ping` | tells about itself, or that it is there | `accepted` |
 | `Unknown` | sends something not read here, such as photos | `accepted`, or it will insist |
 
-`set_user`, `delete_user`, `set_fingerprint`, `ask_fingerprints`, `enroll_fingerprint`, `ask_punches`, `ask_info` and
-`check` write the usual commands. `commands` takes any other as text.
+`set_user`, `delete_user`, `set_fingerprint`, `set_face`, `ask_fingerprints`, `enroll_fingerprint`, `ask_punches`,
+`ask_info` and `check` write the usual commands. `commands` takes any other as text.
 
-To let a person use a second clock, ask the first one for the fingerprints, and put them in the other after the person.
-Both clocks have to use the same version of the algorithm (`ZKFPVersion` in `Info`).
+To let a person use a second clock, get the fingerprints and the face from the first one, and put them in the other after
+the person. Both clocks have to use the same version of the algorithm (`ZKFPVersion` and `ZKFaceVersion` in `Info`).
+A clock sends everybody again when it gets `check` and then hears, in the answer to its `Hello`, `change_stamp="0"`.
+With `punch_stamp=zkadms.SENT` in that same answer it leaves out the punches, which can be many.
 
 ## What does not belong here
 

@@ -124,6 +124,9 @@ class Answering(unittest.TestCase):
         with self.assertRaises(z.CommandError):
             z.enroll_fingerprint("1", 10)
 
+    def test_a_face(self):
+        self.assertEqual(z.set_face("1", 11, "QUJD"), "DATA UPDATE FACE PIN=1\tFID=11\tSize=4\tValid=1\tTMP=QUJD")
+
     def test_a_name_cannot_carry_another_command(self):
         for name in ("Ana\nC:9:REBOOT", "Ana\tPri=14"):
             with self.assertRaises(z.CommandError):

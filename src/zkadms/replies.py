@@ -15,12 +15,15 @@ class Reply:
     status: int = 200
 
 
+SENT = "9999"  # the stamp that says there is nothing to send again
+
+
 @dataclass(frozen=True)
 class Settings:
     """How a clock should behave. It asks when it starts and after losing the server."""
 
-    punch_stamp: str = "0"  # the `stamp` of the last punches you accepted; "0" asks for all it remembers
-    change_stamp: str = "0"  # the same, for `Changes`
+    punch_stamp: str = "0"  # "0" asks for all the punches it remembers, and `SENT` only for the new ones
+    change_stamp: str = "0"  # the same, for `Changes`; see `check`
     poll_seconds: int = 10  # how often it asks whether there is something to do
     retry_seconds: int = 30  # how long it waits after a failure before trying again
     time_zone: int | None = None  # hours from UTC; None leaves the one it has
